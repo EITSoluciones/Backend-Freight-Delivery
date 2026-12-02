@@ -51,6 +51,18 @@ export class OrdersRepository {
     return this.repository.find({ where: { order_number: In(orderNumbers) } });
   }
 
+  findAllForExport(paginationDto: PaginationDto): Promise<Order[]> {
+    const { is_active } = paginationDto;
+
+    return this.repository.find({
+      where: {
+        ...(is_active !== undefined && { is_active: is_active === 'true' }),
+      },
+      relations: { customer: true, origin_center: true },
+      order: { created_at: 'DESC' },
+    });
+  }
+
   findActive(): Promise<Order[]> {
     return this.repository.find({
       where: { is_active: true },

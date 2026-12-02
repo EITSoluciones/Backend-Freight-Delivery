@@ -64,6 +64,12 @@ export class CustomersController {
   }
 
   
+  @Get('export')
+  @Auth(Permissions.CustomersView)
+  export(@Query() paginationDto: PaginationDto) {
+    return this.customersService.export(paginationDto);
+  }
+
   @Get('catalog')
   getCustomerCatalog() {
     return this.customersService.getCustomerCatalog();

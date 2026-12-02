@@ -204,6 +204,13 @@ export class OrdersService {
     }
   }
 
+  async export(
+    paginationDto: PaginationDto,
+  ): Promise<SuccessResponseDto<Order[]>> {
+    const orders = await this.ordersRepository.findAllForExport(paginationDto);
+    return new SuccessResponseDto(true, 'Pedidos exportados exitosamente!', orders);
+  }
+
   getImportTemplate(): SuccessResponseDto<{ orders: CreateImportOrderDto[]; metadata: ColumnMetadata[] }> {
     return new SuccessResponseDto(
       true,

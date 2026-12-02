@@ -51,6 +51,12 @@ export class CentersController {
     return this.centersService.getImportTemplate();
   }
 
+  @Get('export')
+  @Auth(Permissions.CentersView)
+  export(@Query() paginationDto: PaginationDto) {
+    return this.centersService.export(paginationDto);
+  }
+
   @Get('catalog')
   @Auth(Permissions.CentersView)
   getCentersCatalog() {

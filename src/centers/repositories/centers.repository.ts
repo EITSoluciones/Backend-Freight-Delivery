@@ -51,6 +51,17 @@ export class CentersRepository {
     return this.repository.find({ where: { uuid: In(uuids) } });
   }
 
+  findAllForExport(paginationDto: PaginationDto): Promise<Center[]> {
+    const { is_active } = paginationDto;
+
+    return this.repository.find({
+      where: {
+        ...(is_active !== undefined && { is_active: is_active === 'true' }),
+      },
+      order: { created_at: 'DESC' },
+    });
+  }
+
   findActive(): Promise<Center[]> {
     return this.repository.find({
       where: { is_active: true },
