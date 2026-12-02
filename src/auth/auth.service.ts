@@ -47,7 +47,15 @@ export class AuthService {
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid)
       throw new UnauthorizedException('Credenciales inválidas.');
-
+      if (!user.roles.length)
+        throw new UnauthorizedException(
+          'El usuario no tiene roles asignados. Consulte con el Administrador.',
+        );
+      const hasInactiveRole = user.roles.some((r) => !r.is_active);
+      if (hasInactiveRole)
+        throw new UnauthorizedException(
+          'El usuario tiene roles inactivos asignados. Consulte con el Administrador.',
+        );
     // Generar JWT token
     const accessToken = this.getAccessToken({ uuid: user.uuid });
     const refreshToken = this.getRefreshToken({ uuid: user.uuid });
@@ -96,6 +104,20 @@ export class AuthService {
         );
       try {
         await this.licenseValidationService.validate();
+        const user = await this.usersRepository.findByUuid(payload.uuid);
+        if (!user || !user.is_active)
+          throw new UnauthorizedException(
+            'El usuario está bloqueado. Consulte con Administrador.',
+          );
+        if (!user.roles.length)
+          throw new UnauthorizedException(
+            'El usuario no tiene roles asignados. Consulte con el Administrador.',
+          );
+        const hasInactiveRole = user.roles.some((r) => !r.is_active);
+        if (hasInactiveRole)
+          throw new UnauthorizedException(
+            'El usuario tiene roles inactivos asignados. Consulte con el Administrador.',
+          );
       } catch (error) {
         if (error instanceof ForbiddenException) {
           await this.refreshTokensRepository.deleteById(currentTokenEntity.id);

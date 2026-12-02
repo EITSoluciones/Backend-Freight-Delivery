@@ -112,6 +112,17 @@ export class CustomersRepository {
     return this.repository.find({ where: { email: In(emails) } });
   }
 
+  findAllForExport(queryDto: PaginationDto): Promise<Customer[]> {
+    const { is_active } = queryDto;
+
+    return this.repository.find({
+      where: {
+        ...(is_active !== undefined && { is_active: is_active === 'true' }),
+      },
+      order: { name: 'ASC' },
+    });
+  }
+
   findActive() {
     return this.repository.find({
       where: { is_active: true },

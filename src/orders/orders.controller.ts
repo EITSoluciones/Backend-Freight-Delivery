@@ -48,6 +48,12 @@ export class OrdersController {
     return this.ordersService.getImportTemplate();
   }
 
+  @Get('export')
+  @Auth(Permissions.OrdersView)
+  export(@Query() paginationDto: PaginationDto) {
+    return this.ordersService.export(paginationDto);
+  }
+
   @Get('catalog')
   @Auth(Permissions.OrdersView)
   getOrdersCatalog() {

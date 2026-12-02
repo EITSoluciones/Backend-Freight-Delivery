@@ -21,6 +21,8 @@ import { CustomersRepository } from './repositories/customers.repository';
 import { DBErrorHandlerService } from 'src/common/database/db-error-handler.service';
 import { AddressesRepository } from 'src/addresses/repositories/addresses.repository';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
+import { ColumnMetadata } from 'src/common/interfaces/column-metadata.interface';
+import { CUSTOMERS_IMPORT_METADATA } from './constants/customers-import-metadata';
 
 @Injectable()
 export class CustomersService {
@@ -189,13 +191,22 @@ export class CustomersService {
     }
   }
 
+  async export(
+    paginationDto: PaginationDto,
+  ): Promise<SuccessResponseDto<Customer[]>> {
+    const customers = await this.customersRepository.findAllForExport(paginationDto);
+    return new SuccessResponseDto(true, 'Clientes exportados exitosamente!', customers);
+  }
+
   getImportTemplate(): SuccessResponseDto<{
     customers: CreateImportCustomerDto[];
+    metadata: ColumnMetadata[];
   }> {
     return new SuccessResponseDto(
       true,
       'Plantilla de clientes obtenida exitosamente!',
       {
+        metadata: CUSTOMERS_IMPORT_METADATA,
         customers: [
           {
             code: 'CLI-001',

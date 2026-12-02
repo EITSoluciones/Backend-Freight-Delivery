@@ -151,6 +151,13 @@ export class CentersService {
     }
   }
 
+  async export(
+    paginationDto: PaginationDto,
+  ): Promise<SuccessResponseDto<Center[]>> {
+    const centers = await this.centersRepository.findAllForExport(paginationDto);
+    return new SuccessResponseDto(true, 'Centros exportados exitosamente!', centers);
+  }
+
   getImportTemplate(): SuccessResponseDto<{ centers: CreateCenterDto[]; metadata: ColumnMetadata[] }> {
     return new SuccessResponseDto(
       true,

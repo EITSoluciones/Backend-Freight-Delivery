@@ -122,10 +122,10 @@ export class RolesService {
           'Este rol es un rol del sistema y no puede ser desactivado.',
         );
 
-      const hasUsers = await this.rolesRepository.hasUsersAssigned(roleToUpdate.id);
-      if (hasUsers)
+      const hasActiveUsers = await this.rolesRepository.hasActiveUsersAssigned(roleToUpdate.id);
+      if (hasActiveUsers)
         throw new BadRequestException(
-          'No es posible desactivar un rol con usuarios asignados.',
+          'No es posible desactivar un rol con usuarios activos asignados.',
         );
     }
 
@@ -170,7 +170,7 @@ export class RolesService {
     const hasUsers = await this.rolesRepository.hasUsersAssigned(role.id);
     if (hasUsers)
       throw new BadRequestException(
-        'No es posible eliminar un rol con usuarios asignados.',
+        'No es posible eliminar un rol con usuarios asignados (activos o inactivos).',
       );
 
     await this.rolesRepository.softDeleteRoleByUuid(uuid);
