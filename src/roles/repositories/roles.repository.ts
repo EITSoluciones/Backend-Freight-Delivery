@@ -96,6 +96,17 @@ export class RolesRepository {
     });
   }
 
+  async hasActiveUsersAssigned(roleId: number): Promise<boolean> {
+    const count = await this.userRoleRepository.count({
+      where: {
+        role_id: roleId,
+        user: { is_active: true },
+      },
+      relations: ['user'],
+    });
+    return count > 0;
+  }
+
   async hasUsersAssigned(roleId: number): Promise<boolean> {
     const count = await this.userRoleRepository.count({
       where: { role_id: roleId },

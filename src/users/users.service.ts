@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Platform } from 'src/platforms/entities/platform.entity';
 import { Role } from 'src/roles/entities/role.entity';
 import { User } from './entities/user.entity';
@@ -134,6 +134,14 @@ export class UsersService {
     try {
       const userToUpdate = await this.findUserByUuid(uuid);
 
+      if (userDataToUpdate.is_active === true && !userToUpdate.is_active) {
+        const inactiveRoles = userToUpdate.roles?.filter(r => !r.is_active) ?? [];
+        if (inactiveRoles.length)
+          throw new BadRequestException(
+            'No se puede reactivar el usuario porque tiene roles inactivos asignados.',
+          );
+      }
+
       if (userDataToUpdate.email || userDataToUpdate.username) {
         const existing = await this.usersRepository.findForUniquenessCheck(
           userDataToUpdate.email,
@@ -243,6 +251,13 @@ export class UsersService {
       throw new NotFoundException(
         `Roles no encontradas: ${missingCodes.join(', ')}`,
       );
+
+    const inactiveCodes = rolesIds.filter((r) => !r.is_active).map((r) => r.code);
+    if (inactiveCodes.length)
+      throw new BadRequestException(
+        `No se pueden asignar roles inactivos: ${inactiveCodes.join(', ')}`,
+      );
+
     return rolesIds;
   }
 

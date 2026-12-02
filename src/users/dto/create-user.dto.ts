@@ -31,13 +31,13 @@ export class CreateUserDto {
   })
   password!: string;
 
-  @IsOptional()
+  @IsNotEmpty({ message: 'El nombre es obligatorio.' })
   @IsString()
-  name?: string;
+  name!: string;
 
-  @IsOptional()
+  @IsNotEmpty({ message: 'El apellido es obligatorio.' })
   @IsString()
-  last_name?: string;
+  last_name!: string;
 
   @ArrayNotEmpty()
   @ArrayUnique()

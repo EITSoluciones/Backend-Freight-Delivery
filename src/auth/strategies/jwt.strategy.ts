@@ -36,6 +36,16 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
         'Usuario es inactivo, comunicarse con Administrador!',
       );
 
+    if (!user.roles.length)
+      throw new UnauthorizedException(
+        'El usuario no tiene roles asignados. Consulte con el Administrador.',
+      );
+    const hasInactiveRole = user.roles.some((r) => !r.is_active);
+    if (hasInactiveRole)
+      throw new UnauthorizedException(
+        'El usuario tiene roles inactivos asignados. Consulte con el Administrador.',
+      );
+
     return user;
   }
 }
